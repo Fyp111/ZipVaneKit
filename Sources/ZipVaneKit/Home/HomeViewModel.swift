@@ -13,11 +13,6 @@ import ZipVaneL10n
 @Observable
 public final class HomeViewModel {
 
-    /// 既不是文件也不是压缩包的路由。
-    public enum Route: Hashable {
-        case search
-    }
-
     // MARK: - 依赖
 
     public let browser: FileBrowser
