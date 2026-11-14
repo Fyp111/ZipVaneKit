@@ -32,7 +32,8 @@ final class TestSpace {
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 
         browser = FileBrowser(root: root, defaults: defaults, keyPrefix: "test")
-        library = ArchiveLibrary(documents: docs.url)
+        // 与 App 装配一致：空间根 = 浏览器根，库会扫根层散装的压缩包。
+        library = ArchiveLibrary(documents: docs.url, spaceRoot: root)
         preferences = AppPreferences(defaults: defaults)
         clipboard = FileClipboard()
         actions = FileActions(browser: browser, library: library, clipboard: clipboard)

@@ -17,6 +17,9 @@ public final class ArchiveLibrary {
 
     public let archivesRoot: URL
     public let extractedRoot: URL
+    /// 用户眼里的空间根（文件 Tab 的「我的文件」）。App 里与 `documents`
+    /// 相同；测试里浏览器根可以另指一层。
+    public let spaceRoot: URL
 
     private let fileManager: FileManager
     /// 每次 reload 都嗅探魔数太浪费；按「大小 + 修改时间」记住上次结果。
@@ -35,17 +38,21 @@ public final class ArchiveLibrary {
 
     /// - Parameters:
     ///   - documents: App 容器里的 Documents（或测试用的临时目录）。
+    ///   - spaceRoot: 空间根层，散装压缩包会从这里补进列表；`nil` 表示与
+    ///     `documents` 相同。
     ///   - seeder: 首次启动时把内置演示包复制进来；`nil` 表示不做播种。
     ///   - lazyWarmUp: true 时 init 不做播种与首扫（启动关键路径零磁盘枚举），
     ///     由调用方在首帧之后调用 `warmUp()`；默认 false 保持原行为（测试用）。
     public init(
         documents: URL,
+        spaceRoot: URL? = nil,
         fileManager: FileManager = .default,
         seeder: DemoArchiveSeeder? = nil,
         lazyWarmUp: Bool = false
     ) {
         self.fileManager = fileManager
         self.seeder = seeder
+        self.spaceRoot = spaceRoot ?? documents
         self.archivesRoot = documents.appendingPathComponent(
             DefaultsKeys.SpaceFolders.archives, isDirectory: true)
         self.extractedRoot = documents.appendingPathComponent(
@@ -84,14 +91,32 @@ public final class ArchiveLibrary {
     // MARK: - 列表
 
     public func reload() {
+        var merged = listing(at: archivesRoot)
+        // 空间根层的散装压缩包也要认：文件页根目录里新建的包、从别的 App
+        // 直接拷进来的包都不在 Archives/ 里，压缩包 Tab 不能装作看不见。
+        // 非压缩包（图片、文档）不收，它们在文件页按真实类型呈现。
+        var seen = Set(merged.map(\.url.path))
+        for item in listing(at: spaceRoot)
+        where item.format != nil && seen.insert(item.url.path).inserted {
+            merged.append(item)
+        }
+        items = merged.sorted { $0.modified > $1.modified }
+
+        // 已删除文件不再占用缓存。
+        let live = Set(items.map(\.url.path))
+        formatCache = formatCache.filter { live.contains($0.key) }
+    }
+
+    /// 单层目录 listing：跳过目录，带上大小 / 修改时间 / 格式判定。
+    private func listing(at directory: URL) -> [ArchiveItem] {
         let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isDirectoryKey]
         let urls = (try? fileManager.contentsOfDirectory(
-            at: archivesRoot,
+            at: directory,
             includingPropertiesForKeys: keys,
             options: [.skipsHiddenFiles]
         )) ?? []
 
-        items = urls.compactMap { url -> ArchiveItem? in
+        return urls.compactMap { url -> ArchiveItem? in
             let values = try? url.resourceValues(forKeys: Set(keys))
             guard values?.isDirectory != true else { return nil }
             let size = Int64(values?.fileSize ?? 0)
@@ -104,11 +129,6 @@ public final class ArchiveLibrary {
                 format: cachedFormat(for: url, size: size, modified: date)
             )
         }
-        .sorted { $0.modified > $1.modified }
-
-        // 已删除文件不再占用缓存。
-        let live = Set(items.map(\.url.path))
-        formatCache = formatCache.filter { live.contains($0.key) }
     }
 
     public func item(at url: URL) -> ArchiveItem? {

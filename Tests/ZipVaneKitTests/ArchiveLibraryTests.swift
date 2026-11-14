@@ -107,6 +107,36 @@ struct ArchiveLibraryTests {
         #expect(model.orderedItems.map(\.name) == ["真包.zip"])
     }
 
+    @Test("空间根层散装的压缩包也进列表，非压缩包不混入")
+    func rootLevelArchivesJoinLibrary() throws {
+        let space = TestSpace()
+        defer { space.cleanUp() }
+        // 模拟「文件页根目录新建压缩包」：产物直接落在空间根，不在库里。
+        let produced = space.root.appendingPathComponent("根目录包.zip")
+        let writer = try ArchiveWriter(
+            destination: produced,
+            options: ArchiveWriteOptions(replaceExisting: true)
+        )
+        try writer.addData(Data("x".utf8), path: "a.txt")
+        _ = try writer.finish()
+        // 走导入路径的包在 Archives/ 里（真 ZIP，嗅探器认得出）。
+        let imported = space.docs.url.appendingPathComponent("库里的包.zip")
+        let libraryWriter = try ArchiveWriter(
+            destination: imported,
+            options: ArchiveWriteOptions(replaceExisting: true)
+        )
+        try libraryWriter.addData(Data("y".utf8), path: "b.txt")
+        _ = try libraryWriter.finish()
+        _ = try space.library.importArchive(from: imported)
+        // 根层的普通文件不是压缩包。
+        space.makeFile("照片.jpg", bytes: 32)
+
+        space.library.reload()
+
+        #expect(Set(space.library.items.map(\.name)) == ["根目录包.zip", "库里的包.zip"])
+        #expect(Set(space.makeArchives().orderedItems.map(\.name)) == ["根目录包.zip", "库里的包.zip"])
+    }
+
     @Test("清空解压结果只删 Extracted 里的东西，保留压缩包与目录本身")
     func clearExtractedKeepsArchives() async throws {
         let docs = TempDocuments()
