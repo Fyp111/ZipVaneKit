@@ -29,7 +29,7 @@ struct SpacePathTests {
 
     @Test("解压结果里的文件不显示 Extracted")
     func extractedIsFlattened() {
-        #expect(path("/Users/x/Documents/Extracted/解压专家压缩示例/产品介绍.docx") == "解压专家压缩示例")
+        #expect(path("/Users/x/Documents/Extracted/解压缩示例/产品介绍.docx") == "解压缩示例")
     }
 
     @Test("解压结果的散文件等同于放在根上")
