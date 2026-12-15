@@ -13,7 +13,7 @@ ZipVane 的应用层与领域服务包，包含归档库、导入、剪贴板、
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/fuyunpeng/ZipVaneKit.git", from: "0.1.0")
+    .package(url: "https://github.com/Fyp111/ZipVaneKit.git", from: "0.1.0")
 ]
 ```
 

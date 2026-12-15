@@ -17,11 +17,11 @@ let package = Package(
         .library(name: "ZipVaneKit", targets: ["ZipVaneKit"])
     ],
     dependencies: [
-        .package(url: "https://github.com/fuyunpeng/ZipVaneCore.git", from: "0.1.0"),
-        .package(url: "https://github.com/fuyunpeng/ZipVaneFiles.git", from: "0.1.0"),
-        .package(url: "https://github.com/fuyunpeng/ZipVanePreview.git", from: "0.1.0"),
-        .package(url: "https://github.com/fuyunpeng/ZipVaneL10n.git", from: "0.1.0"),
-        .package(url: "https://github.com/fuyunpeng/ZipVaneLog.git", from: "0.1.0")
+        .package(url: "https://github.com/Fyp111/ZipVaneCore.git", from: "0.1.0"),
+        .package(url: "https://github.com/Fyp111/ZipVaneFiles.git", from: "0.1.0"),
+        .package(url: "https://github.com/Fyp111/ZipVanePreview.git", from: "0.1.0"),
+        .package(url: "https://github.com/Fyp111/ZipVaneL10n.git", from: "0.1.0"),
+        .package(url: "https://github.com/Fyp111/ZipVaneLog.git", from: "0.1.0")
     ],
     targets: [
         .target(
