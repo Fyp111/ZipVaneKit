@@ -17,14 +17,11 @@ let package = Package(
         .library(name: "ZipVaneKit", targets: ["ZipVaneKit"])
     ],
     dependencies: [
-        .package(path: "../ZipVaneCore"),
-        .package(path: "../ZipVaneFiles"),
-        // 预览模型层：翻页页面的元数据与类型嗅探（业务层编排需要它）。
-        .package(path: "../ZipVanePreview"),
-        // 多语言运行时：视图模型的用户可见文案走 L10n 表。
-        .package(path: "../ZipVaneL10n"),
-        // 零依赖日志库：解压/打包任务的关键路径埋点。
-        .package(path: "../ZipVaneLog")
+        .package(url: "https://github.com/fuyunpeng/ZipVaneCore.git", from: "0.1.0"),
+        .package(url: "https://github.com/fuyunpeng/ZipVaneFiles.git", from: "0.1.0"),
+        .package(url: "https://github.com/fuyunpeng/ZipVanePreview.git", from: "0.1.0"),
+        .package(url: "https://github.com/fuyunpeng/ZipVaneL10n.git", from: "0.1.0"),
+        .package(url: "https://github.com/fuyunpeng/ZipVaneLog.git", from: "0.1.0")
     ],
     targets: [
         .target(
