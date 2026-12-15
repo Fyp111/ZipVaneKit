@@ -1,5 +1,7 @@
 # ZipVaneKit
 
+[![CI](https://github.com/Fyp111/ZipVaneKit/actions/workflows/ci.yml/badge.svg)](https://github.com/Fyp111/ZipVaneKit/actions/workflows/ci.yml)
+
 ZipVane 的应用层与领域服务包，包含归档库、导入、剪贴板、搜索历史、任务编排和屏幕视图模型。
 
 该包不依赖 SwiftUI 或 UIKit，适合在没有渲染循环的环境中测试业务规则。
